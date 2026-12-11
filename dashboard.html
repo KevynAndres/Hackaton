@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inventarios de Ambiente</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary:#3a1f8c; --primary-d:#2a155e; --primary-l:#f2f0f8; --accent:#5b9bd5; --muted:#8a7aaa;
+    }
+    body { background:#f4f2fb; font-family:'Segoe UI',system-ui,sans-serif; }
+    #sidebar { width:230px; min-height:100vh; background:var(--primary); color:#fff; flex-shrink:0; }
+    #sidebar .brand { padding:22px 20px 16px; font-size:15px; font-weight:700; border-bottom:1px solid rgba(255,255,255,.12); }
+    #sidebar .nav-link { color:rgba(255,255,255,.75); padding:10px 20px; font-size:14px; display:flex; align-items:center; gap:10px; border-radius:0; transition:.15s; cursor:pointer; }
+    #sidebar .nav-link:hover, #sidebar .nav-link.active { background:rgba(255,255,255,.12); color:#fff; }
+    #sidebar .section-label { font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:rgba(255,255,255,.4); padding:18px 20px 6px; }
+    #topbar { height:56px; background:#fff; border-bottom:1px solid #e3ddf5; display:flex; align-items:center; padding:0 24px; gap:12px; }
+    #topbar .page-title { font-size:15px; font-weight:700; color:var(--primary-d); flex:1; }
+    .stat-card { border:none; border-radius:10px; padding:20px; display:flex; align-items:center; gap:16px; }
+    .stat-icon { width:48px; height:48px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+    .stat-label { font-size:12px; color:var(--muted); font-weight:600; }
+    .stat-value { font-size:26px; font-weight:800; color:var(--primary-d); line-height:1; }
+    .table thead th { background:var(--primary-l); color:var(--primary-d); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; border:none; }
+    .table tbody tr:hover { background:#f8f6fe; }
+    .badge-rol { font-size:11px; padding:4px 10px; border-radius:20px; font-weight:600; }
+    .section { display:none; }
+    .section.active { display:block; }
+    .btn-primary-custom { background:var(--primary); color:#fff; border:none; }
+    .btn-primary-custom:hover { background:var(--primary-d); color:#fff; }
+    .action-btn { background:var(--primary-l); color:var(--primary-d); font-size:13px; font-weight:600; border:none; }
+    .action-btn:hover { background:#e3ddf5; color:var(--primary-d); }
+  </style>
+</head>
+<body>
+<div class="d-flex">
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="brand"><i class="bi bi-box-seam me-2"></i>Inventarios</div>
+    <div class="section-label">Principal</div>
+    <a class="nav-link active" data-section="dashboard"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+    <a class="nav-link" data-section="inventario"><i class="bi bi-archive-fill"></i> Inventario</a>
+    <a class="nav-link" data-section="movimientos"><i class="bi bi-arrow-left-right"></i> Movimientos</a>
+    <div class="section-label">Gestión</div>
+    <a class="nav-link" data-section="usuarios"><i class="bi bi-people-fill"></i> Usuarios</a>
+    <a class="nav-link" data-section="ambientes"><i class="bi bi-building"></i> Ambientes</a>
+    <a class="nav-link" data-section="reportes"><i class="bi bi-bar-chart-fill"></i> Reportes</a>
+    <div class="section-label">Sistema</div>
+    <a class="nav-link" data-section="configuracion"><i class="bi bi-gear-fill"></i> Configuración</a>
+    <a class="nav-link" href="login.html"><i class="bi bi-box-arrow-left"></i> Cerrar sesión</a>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="flex-grow-1 d-flex flex-column" style="min-height:100vh;">
+
+    <!-- TOPBAR -->
+    <div id="topbar">
+      <span class="page-title" id="topbarTitle"><i class="bi bi-grid-1x2 me-2"></i>Dashboard</span>
+      <div class="input-group" style="max-width:220px;">
+        <span class="input-group-text bg-white border-end-0" style="border-color:#e3ddf5;"><i class="bi bi-search text-muted" style="font-size:13px;"></i></span>
+        <input id="globalSearch" type="text" class="form-control border-start-0 ps-0" placeholder="Buscar…" style="font-size:13px;border-color:#e3ddf5;"/>
+      </div>
+      <button class="btn btn-light btn-sm position-relative" style="border-color:#e3ddf5;" data-bs-toggle="modal" data-bs-target="#modalNotif">
+        <i class="bi bi-bell"></i>
+        <span id="notifBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:9px;">3</span>
+      </button>
+      <div class="dropdown">
+        <button class="btn btn-sm d-flex align-items-center gap-2 dropdown-toggle"
+                style="background:#f2f0f8;border:none;color:var(--primary-d);font-weight:600;font-size:13px;"
+                data-bs-toggle="dropdown">
+          <div class="rounded-circle d-flex align-items-center justify-content-center"
+               style="width:30px;height:30px;background:var(--primary);color:#fff;font-size:12px;font-weight:700;" id="userAvatar">A</div>
+          <span id="userLabel">Administrador</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="font-size:13px;">
+          <li><a class="dropdown-item" href="#" onclick="goSection('configuracion')"><i class="bi bi-person me-2"></i>Mi perfil</a></li>
+          <li><hr class="dropdown-divider"/></li>
+          <li><a class="dropdown-item text-danger" href="login.html"><i class="bi bi-box-arrow-left me-2"></i>Salir</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="p-4 flex-grow-1" id="mainContent">
+
+      <!-- ═══ DASHBOARD ═══ -->
+      <div id="sec-dashboard" class="section active">
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card bg-white shadow-sm">
+              <div class="stat-icon" style="background:#ede9fb;"><i class="bi bi-box-seam" style="color:var(--primary);"></i></div>
+              <div><div class="stat-label">Total elementos</div><div class="stat-value" id="dash-total">0</div></div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card bg-white shadow-sm">
+              <div class="stat-icon" style="background:#e8f4ff;"><i class="bi bi-building" style="color:var(--accent);"></i></div>
+              <div><div class="stat-label">Ambientes</div><div class="stat-value" id="dash-ambientes">0</div></div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card bg-white shadow-sm">
+              <div class="stat-icon" style="background:#fff4e5;"><i class="bi bi-exclamation-triangle" style="color:#e67e22;"></i></div>
+              <div><div class="stat-label">Stock bajo</div><div class="stat-value" id="dash-stock">0</div></div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-xl-3">
+            <div class="stat-card bg-white shadow-sm">
+              <div class="stat-icon" style="background:#eafaf1;"><i class="bi bi-arrow-left-right" style="color:#27ae60;"></i></div>
+              <div><div class="stat-label">Movimientos hoy</div><div class="stat-value" id="dash-mov">0</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white d-flex justify-content-between align-items-center py-3" style="border-bottom:1px solid #e3ddf5;">
+                <span style="font-size:14px;font-weight:700;color:var(--primary-d);"><i class="bi bi-clock-history me-2"></i>Movimientos recientes</span>
+                <button class="btn btn-sm btn-primary-custom" onclick="goSection('movimientos')">Ver todos</button>
+              </div>
+              <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                  <thead><tr><th class="ps-4">Elemento</th><th>Ambiente</th><th>Tipo</th><th>Responsable</th><th>Fecha</th></tr></thead>
+                  <tbody id="dashMovTable" style="font-size:13px;"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4 d-flex flex-column gap-3">
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white py-3" style="border-bottom:1px solid #e3ddf5;">
+                <span style="font-size:14px;font-weight:700;color:#e67e22;"><i class="bi bi-exclamation-triangle me-2"></i>Stock bajo</span>
+              </div>
+              <div class="card-body p-0">
+                <ul class="list-group list-group-flush" id="dashStockList" style="font-size:13px;"></ul>
+              </div>
+            </div>
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white py-3" style="border-bottom:1px solid #e3ddf5;">
+                <span style="font-size:14px;font-weight:700;color:var(--primary-d);"><i class="bi bi-lightning-charge-fill me-2"></i>Acceso rápido</span>
+              </div>
+              <div class="card-body d-grid gap-2 py-3 px-3">
+                <button class="btn btn-sm action-btn d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalElemento"><i class="bi bi-plus-circle"></i> Registrar elemento</button>
+                <button class="btn btn-sm action-btn d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalMovimiento" onclick="presetMov('Entrada')"><i class="bi bi-arrow-down-circle"></i> Registrar entrada</button>
+                <button class="btn btn-sm action-btn d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#modalMovimiento" onclick="presetMov('Salida')"><i class="bi bi-arrow-up-circle"></i> Registrar salida</button>
+                <button class="btn btn-sm action-btn d-flex align-items-center gap-2" onclick="goSection('reportes')"><i class="bi bi-file-earmark-bar-graph"></i> Generar reporte</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ INVENTARIO ═══ -->
+      <div id="sec-inventario" class="section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0" style="color:var(--primary-d);">Inventario de elementos</h5>
+          <button class="btn btn-sm btn-primary-custom" data-bs-toggle="modal" data-bs-target="#modalElemento"><i class="bi bi-plus-lg me-1"></i>Nuevo elemento</button>
+        </div>
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="row g-2 mb-3">
+              <div class="col-md-4">
+                <input type="text" id="filterInv" class="form-control form-control-sm" placeholder="Buscar elemento…" style="border-color:#c8bfe8;" oninput="renderInventario()"/>
+              </div>
+              <div class="col-md-3">
+                <select id="filterAmbInv" class="form-select form-select-sm" style="border-color:#c8bfe8;" onchange="renderInventario()">
+                  <option value="">Todos los ambientes</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead><tr><th class="ps-3">#</th><th>Nombre</th><th>Ambiente</th><th>Cantidad</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="invTable" style="font-size:13px;"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ MOVIMIENTOS ═══ -->
+      <div id="sec-movimientos" class="section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0" style="color:var(--primary-d);">Movimientos</h5>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-primary-custom" data-bs-toggle="modal" data-bs-target="#modalMovimiento" onclick="presetMov('Entrada')"><i class="bi bi-arrow-down-circle me-1"></i>Entrada</button>
+            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalMovimiento" onclick="presetMov('Salida')"><i class="bi bi-arrow-up-circle me-1"></i>Salida</button>
+          </div>
+        </div>
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="row g-2 mb-3">
+              <div class="col-md-3">
+                <select id="filterTipoMov" class="form-select form-select-sm" style="border-color:#c8bfe8;" onchange="renderMovimientos()">
+                  <option value="">Todos los tipos</option>
+                  <option>Entrada</option>
+                  <option>Salida</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <input type="date" id="filterFechaMov" class="form-control form-control-sm" style="border-color:#c8bfe8;" onchange="renderMovimientos()"/>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead><tr><th class="ps-3">Elemento</th><th>Ambiente</th><th>Tipo</th><th>Cantidad</th><th>Responsable</th><th>Fecha</th></tr></thead>
+                <tbody id="movTable" style="font-size:13px;"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ USUARIOS ═══ -->
+      <div id="sec-usuarios" class="section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0" style="color:var(--primary-d);">Usuarios</h5>
+          <button class="btn btn-sm btn-primary-custom" data-bs-toggle="modal" data-bs-target="#modalUsuario"><i class="bi bi-person-plus me-1"></i>Nuevo usuario</button>
+        </div>
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+              <thead><tr><th class="ps-4">Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="userTable" style="font-size:13px;"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ AMBIENTES ═══ -->
+      <div id="sec-ambientes" class="section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0" style="color:var(--primary-d);">Ambientes</h5>
+          <button class="btn btn-sm btn-primary-custom" data-bs-toggle="modal" data-bs-target="#modalAmbiente"><i class="bi bi-plus-lg me-1"></i>Nuevo ambiente</button>
+        </div>
+        <div class="row g-3" id="ambienteCards"></div>
+      </div>
+
+      <!-- ═══ REPORTES ═══ -->
+      <div id="sec-reportes" class="section">
+        <h5 class="fw-bold mb-3" style="color:var(--primary-d);">Reportes</h5>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 text-center" style="cursor:pointer;" onclick="showReporte('inventario')">
+              <i class="bi bi-archive fs-1" style="color:var(--primary);"></i>
+              <div class="fw-bold mt-2" style="color:var(--primary-d);">Inventario completo</div>
+              <small class="text-muted">Todos los elementos y su stock actual</small>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 text-center" style="cursor:pointer;" onclick="showReporte('movimientos')">
+              <i class="bi bi-arrow-left-right fs-1" style="color:var(--accent);"></i>
+              <div class="fw-bold mt-2" style="color:var(--primary-d);">Movimientos</div>
+              <small class="text-muted">Entradas y salidas registradas</small>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-3 text-center" style="cursor:pointer;" onclick="showReporte('stockbajo')">
+              <i class="bi bi-exclamation-triangle fs-1" style="color:#e67e22;"></i>
+              <div class="fw-bold mt-2" style="color:var(--primary-d);">Stock bajo</div>
+              <small class="text-muted">Elementos con cantidad menor a 5</small>
+            </div>
+          </div>
+        </div>
+        <div id="reporteResult" class="card border-0 shadow-sm" style="display:none;">
+          <div class="card-header bg-white py-3 d-flex justify-content-between" style="border-bottom:1px solid #e3ddf5;">
+            <span id="reporteTitle" style="font-weight:700;color:var(--primary-d);"></span>
+            <button class="btn btn-sm action-btn" onclick="printReporte()"><i class="bi bi-printer me-1"></i>Imprimir</button>
+          </div>
+          <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+              <thead id="reporteThead"></thead>
+              <tbody id="reporteTbody" style="font-size:13px;"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ CONFIGURACIÓN ═══ -->
+      <div id="sec-configuracion" class="section">
+        <h5 class="fw-bold mb-3" style="color:var(--primary-d);">Configuración del sistema</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white py-3" style="border-bottom:1px solid #e3ddf5;">
+                <span style="font-weight:700;color:var(--primary-d);"><i class="bi bi-person me-2"></i>Mi perfil</span>
+              </div>
+              <div class="card-body">
+                <div class="mb-3">
+                  <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Nombre</label>
+                  <input type="text" class="form-control form-control-sm" id="cfgNombre" style="border-color:#c8bfe8;"/>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Usuario</label>
+                  <input type="text" class="form-control form-control-sm" id="cfgUsuario" style="border-color:#c8bfe8;"/>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Nueva contraseña</label>
+                  <input type="password" class="form-control form-control-sm" id="cfgPass" placeholder="Dejar vacío para no cambiar" style="border-color:#c8bfe8;"/>
+                </div>
+                <button class="btn btn-sm btn-primary-custom" onclick="guardarPerfil()">Guardar cambios</button>
+                <div id="cfgMsg" class="mt-2" style="font-size:13px;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white py-3" style="border-bottom:1px solid #e3ddf5;">
+                <span style="font-weight:700;color:var(--primary-d);"><i class="bi bi-info-circle me-2"></i>Acerca del sistema</span>
+              </div>
+              <div class="card-body" style="font-size:13px;">
+                <p class="mb-1"><strong>Sistema:</strong> Gestión de Inventarios de Ambiente</p>
+                <p class="mb-1"><strong>Versión:</strong> 1.0.0</p>
+                <p class="mb-1"><strong>Roles disponibles:</strong> Instructor, Administrador, Aprendiz</p>
+                <p class="mb-0"><strong>Desarrollado con:</strong> Bootstrap 5, Vanilla JS</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div>
+
+<!-- ═══ MODALES ═══ -->
+
+<!-- Modal: Nuevo elemento -->
+<div class="modal fade" id="modalElemento" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header" style="border-bottom:1px solid #e3ddf5;">
+        <h5 class="modal-title fw-bold" style="color:var(--primary-d);font-size:15px;"><i class="bi bi-plus-circle me-2"></i>Registrar elemento</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Nombre del elemento</label>
+          <input type="text" id="elNombre" class="form-control form-control-sm" style="border-color:#c8bfe8;" placeholder="Ej: Taladro Bosch"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Ambiente</label>
+          <select id="elAmbiente" class="form-select form-select-sm" style="border-color:#c8bfe8;"></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Cantidad</label>
+          <input type="number" id="elCantidad" class="form-control form-control-sm" style="border-color:#c8bfe8;" min="1" value="1"/>
+        </div>
+        <div id="elMsg" style="font-size:13px;"></div>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid #e3ddf5;">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-sm btn-primary-custom" onclick="guardarElemento()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Movimiento -->
+<div class="modal fade" id="modalMovimiento" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header" style="border-bottom:1px solid #e3ddf5;">
+        <h5 class="modal-title fw-bold" style="color:var(--primary-d);font-size:15px;" id="movModalTitle"><i class="bi bi-arrow-left-right me-2"></i>Registrar movimiento</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Tipo</label>
+          <select id="movTipo" class="form-select form-select-sm" style="border-color:#c8bfe8;">
+            <option>Entrada</option>
+            <option>Salida</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Elemento</label>
+          <select id="movElemento" class="form-select form-select-sm" style="border-color:#c8bfe8;"></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Cantidad</label>
+          <input type="number" id="movCantidad" class="form-control form-control-sm" style="border-color:#c8bfe8;" min="1" value="1"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Responsable</label>
+          <input type="text" id="movResponsable" class="form-control form-control-sm" style="border-color:#c8bfe8;" placeholder="Nombre del responsable"/>
+        </div>
+        <div id="movMsg" style="font-size:13px;"></div>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid #e3ddf5;">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-sm btn-primary-custom" onclick="guardarMovimiento()">Registrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Usuario -->
+<div class="modal fade" id="modalUsuario" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header" style="border-bottom:1px solid #e3ddf5;">
+        <h5 class="modal-title fw-bold" style="color:var(--primary-d);font-size:15px;"><i class="bi bi-person-plus me-2"></i>Nuevo usuario</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Nombre completo</label>
+          <input type="text" id="usNombre" class="form-control form-control-sm" style="border-color:#c8bfe8;"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Usuario</label>
+          <input type="text" id="usUser" class="form-control form-control-sm" style="border-color:#c8bfe8;"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Rol</label>
+          <select id="usRol" class="form-select form-select-sm" style="border-color:#c8bfe8;">
+            <option>Instructor</option>
+            <option>Administrador</option>
+            <option>Aprendiz</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Contraseña</label>
+          <input type="password" id="usPass" class="form-control form-control-sm" style="border-color:#c8bfe8;"/>
+        </div>
+        <div id="usMsg" style="font-size:13px;"></div>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid #e3ddf5;">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-sm btn-primary-custom" onclick="guardarUsuario()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Ambiente -->
+<div class="modal fade" id="modalAmbiente" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header" style="border-bottom:1px solid #e3ddf5;">
+        <h5 class="modal-title fw-bold" style="color:var(--primary-d);font-size:15px;"><i class="bi bi-building me-2"></i>Nuevo ambiente</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Nombre del ambiente</label>
+          <input type="text" id="ambNombre" class="form-control form-control-sm" style="border-color:#c8bfe8;" placeholder="Ej: Taller A"/>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" style="font-size:13px;color:var(--primary-d);">Descripción</label>
+          <input type="text" id="ambDesc" class="form-control form-control-sm" style="border-color:#c8bfe8;"/>
+        </div>
+        <div id="ambMsg" style="font-size:13px;"></div>
+      </div>
+      <div class="modal-footer" style="border-top:1px solid #e3ddf5;">
+        <button class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button class="btn btn-sm btn-primary-custom" onclick="guardarAmbiente()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Notificaciones -->
+<div class="modal fade" id="modalNotif" tabindex="-1">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header py-2" style="border-bottom:1px solid #e3ddf5;">
+        <h6 class="modal-title fw-bold" style="color:var(--primary-d);">Notificaciones</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0">
+        <ul class="list-group list-group-flush" id="notifList" style="font-size:13px;"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ══════════════════════════════════════════
+//  ESTADO GLOBAL
+// ══════════════════════════════════════════
+const state = {
+  ambientes: ['Taller A','Taller B','Lab Electrónica','Lab Sistemas','Aula 101'],
+  elementos: [
+    {id:1,nombre:'Taladro Bosch',ambiente:'Taller A',cantidad:5},
+    {id:2,nombre:'Multímetro',ambiente:'Lab Electrónica',cantidad:3},
+    {id:3,nombre:'Soldador',ambiente:'Taller B',cantidad:2},
+    {id:4,nombre:'Osciloscopio',ambiente:'Lab Electrónica',cantidad:1},
+    {id:5,nombre:'Guantes de protección',ambiente:'Taller A',cantidad:2},
+    {id:6,nombre:'Lentes de seguridad',ambiente:'Taller B',cantidad:1},
+    {id:7,nombre:'Cinta métrica 5m',ambiente:'Taller A',cantidad:3},
+    {id:8,nombre:'Sierra circular',ambiente:'Taller A',cantidad:6},
+  ],
+  movimientos: [
+    {elemento:'Taladro Bosch',ambiente:'Taller A',tipo:'Entrada',cantidad:2,responsable:'Carlos M.',fecha:'2026-12-11'},
+    {elemento:'Multímetro',ambiente:'Lab Electrónica',tipo:'Salida',cantidad:1,responsable:'Ana R.',fecha:'2026-12-11'},
+    {elemento:'Soldador',ambiente:'Taller B',tipo:'Entrada',cantidad:1,responsable:'Luis P.',fecha:'2026-12-10'},
+    {elemento:'Osciloscopio',ambiente:'Lab Electrónica',tipo:'Salida',cantidad:1,responsable:'María G.',fecha:'2026-12-10'},
+  ],
+  usuarios: [
+    {nombre:'Carlos Martínez',usuario:'cmartinez',rol:'Instructor',activo:true},
+    {nombre:'Ana Rodríguez',usuario:'arodriguez',rol:'Aprendiz',activo:true},
+    {nombre:'Luis Pérez',usuario:'lperez',rol:'Administrador',activo:true},
+  ],
+  notificaciones: [
+    'Stock bajo: Lentes de seguridad (1 ud.)',
+    'Stock bajo: Soldador (2 uds.)',
+    'Nuevo movimiento registrado hoy',
+  ],
+  nextId: 9,
+  currentUser: {nombre:'Administrador', usuario:'admin', rol:'Administrador'},
+};
+
+// ══════════════════════════════════════════
+//  NAVEGACIÓN
+// ══════════════════════════════════════════
+const titles = {
+  dashboard:'Dashboard', inventario:'Inventario', movimientos:'Movimientos',
+  usuarios:'Usuarios', ambientes:'Ambientes', reportes:'Reportes', configuracion:'Configuración'
+};
+const icons = {
+  dashboard:'bi-grid-1x2', inventario:'bi-archive-fill', movimientos:'bi-arrow-left-right',
+  usuarios:'bi-people-fill', ambientes:'bi-building', reportes:'bi-bar-chart-fill', configuracion:'bi-gear-fill'
+};
+
+function goSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  document.querySelectorAll('#sidebar .nav-link[data-section]').forEach(a => {
+    a.classList.toggle('active', a.dataset.section === name);
+  });
+  document.getElementById('topbarTitle').innerHTML =
+    `<i class="bi ${icons[name]} me-2"></i>${titles[name]}`;
+  if (name === 'dashboard') refreshDashboard();
+  if (name === 'inventario') renderInventario();
+  if (name === 'movimientos') renderMovimientos();
+  if (name === 'usuarios') renderUsuarios();
+  if (name === 'ambientes') renderAmbientes();
+  if (name === 'configuracion') loadPerfil();
+}
+
+document.querySelectorAll('#sidebar .nav-link[data-section]').forEach(a => {
+  a.addEventListener('click', e => { e.preventDefault(); goSection(a.dataset.section); });
+});
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function refreshDashboard() {
+  const hoy = new Date().toISOString().slice(0,10);
+  document.getElementById('dash-total').textContent = state.elementos.reduce((s,e)=>s+e.cantidad,0);
+  document.getElementById('dash-ambientes').textContent = state.ambientes.length;
+  document.getElementById('dash-stock').textContent = state.elementos.filter(e=>e.cantidad<5).length;
+  document.getElementById('dash-mov').textContent = state.movimientos.filter(m=>m.fecha===hoy).length;
+
+  const tbody = document.getElementById('dashMovTable');
+  const recientes = [...state.movimientos].reverse().slice(0,5);
+  tbody.innerHTML = recientes.map(m => `
+    <tr>
+      <td class="ps-4 fw-semibold">${m.elemento}</td>
+      <td>${m.ambiente}</td>
+      <td><span class="badge ${m.tipo==='Entrada'?'bg-success bg-opacity-10 text-success':'bg-danger bg-opacity-10 text-danger'}">${m.tipo}</span></td>
+      <td>${m.responsable}</td>
+      <td class="text-muted">${m.fecha}</td>
+    </tr>`).join('');
+
+  const stockBajo = state.elementos.filter(e=>e.cantidad<5);
+  document.getElementById('dashStockList').innerHTML = stockBajo.length
+    ? stockBajo.map(e=>`<li class="list-group-item d-flex justify-content-between align-items-center px-4">${e.nombre}<span class="badge" style="background:#fff4e5;color:#e67e22;">${e.cantidad} uds.</span></li>`).join('')
+    : '<li class="list-group-item px-4 text-muted">Sin elementos con stock bajo</li>';
+
+  renderNotificaciones();
+}
+
+function renderNotificaciones() {
+  const notifs = [
+    ...state.elementos.filter(e=>e.cantidad<5).map(e=>`Stock bajo: ${e.nombre} (${e.cantidad} uds.)`),
+    ...state.movimientos.filter(m=>m.fecha===new Date().toISOString().slice(0,10)).map(m=>`Movimiento hoy: ${m.tipo} de ${m.elemento}`)
+  ];
+  document.getElementById('notifBadge').textContent = notifs.length;
+  document.getElementById('notifList').innerHTML = notifs.length
+    ? notifs.map(n=>`<li class="list-group-item" style="font-size:13px;">${n}</li>`).join('')
+    : '<li class="list-group-item text-muted" style="font-size:13px;">Sin notificaciones</li>';
+}
+
+// ══════════════════════════════════════════
+//  INVENTARIO
+// ══════════════════════════════════════════
+function renderInventario() {
+  const f = document.getElementById('filterInv').value.toLowerCase();
+  const fa = document.getElementById('filterAmbInv').value;
+  fillAmbSelect('filterAmbInv', fa);
+  const rows = state.elementos.filter(e =>
+    (!f || e.nombre.toLowerCase().includes(f)) && (!fa || e.ambiente === fa)
+  );
+  document.getElementById('invTable').innerHTML = rows.map((e,i) => `
+    <tr>
+      <td class="ps-3">${i+1}</td>
+      <td class="fw-semibold">${e.nombre}</td>
+      <td>${e.ambiente}</td>
+      <td>${e.cantidad}</td>
+      <td>${e.cantidad < 5
+        ? '<span class="badge" style="background:#fff4e5;color:#e67e22;">Stock bajo</span>'
+        : '<span class="badge" style="background:#eafaf1;color:#27ae60;">OK</span>'}</td>
+      <td>
+        <button class="btn btn-sm action-btn me-1" onclick="editarCantidad(${e.id},1)"><i class="bi bi-plus"></i></button>
+        <button class="btn btn-sm action-btn me-1" onclick="editarCantidad(${e.id},-1)"><i class="bi bi-dash"></i></button>
+        <button class="btn btn-sm btn-sm" style="background:#fef2f2;color:#c0392b;border:none;font-size:12px;" onclick="eliminarElemento(${e.id})"><i class="bi bi-trash"></i></button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted py-3">Sin elementos</td></tr>';
+}
+
+function editarCantidad(id, delta) {
+  const el = state.elementos.find(e=>e.id===id);
+  if (!el) return;
+  el.cantidad = Math.max(0, el.cantidad + delta);
+  renderInventario();
+  refreshDashboard();
+}
+
+function eliminarElemento(id) {
+  if (!confirm('¿Eliminar este elemento?')) return;
+  state.elementos = state.elementos.filter(e=>e.id!==id);
+  renderInventario();
+  refreshDashboard();
+}
+
+function fillAmbSelect(id, selected='') {
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  const cur = selected || sel.value;
+  sel.innerHTML = (id.startsWith('filter') ? '<option value="">Todos los ambientes</option>' : '') +
+    state.ambientes.map(a=>`<option${a===cur?' selected':''}>${a}</option>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  MOVIMIENTOS
+// ══════════════════════════════════════════
+function renderMovimientos() {
+  const ft = document.getElementById('filterTipoMov').value;
+  const ff = document.getElementById('filterFechaMov').value;
+  const rows = state.movimientos.filter(m =>
+    (!ft || m.tipo===ft) && (!ff || m.fecha===ff)
+  ).reverse();
+  document.getElementById('movTable').innerHTML = rows.map(m=>`
+    <tr>
+      <td class="ps-3 fw-semibold">${m.elemento}</td>
+      <td>${m.ambiente}</td>
+      <td><span class="badge ${m.tipo==='Entrada'?'bg-success bg-opacity-10 text-success':'bg-danger bg-opacity-10 text-danger'}">${m.tipo}</span></td>
+      <td>${m.cantidad}</td>
+      <td>${m.responsable}</td>
+      <td class="text-muted">${m.fecha}</td>
+    </tr>`).join('') || '<tr><td colspan="6" class="text-center text-muted py-3">Sin movimientos</td></tr>';
+}
+
+function presetMov(tipo) {
+  setTimeout(()=>{
+    document.getElementById('movTipo').value = tipo;
+    fillElSelect('movElemento','');
+  },100);
+}
+
+function fillElSelect(id, selected) {
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  sel.innerHTML = state.elementos.map(e=>`<option${e.nombre===selected?' selected':''}>${e.nombre}</option>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  USUARIOS
+// ══════════════════════════════════════════
+const rolColors = {
+  Instructor:{bg:'#ede9fb',color:'var(--primary)'},
+  Administrador:{bg:'#e8f4ff',color:'var(--accent)'},
+  Aprendiz:{bg:'#eafaf1',color:'#27ae60'},
+};
+
+function renderUsuarios() {
+  document.getElementById('userTable').innerHTML = state.usuarios.map((u,i)=>{
+    const c = rolColors[u.rol]||{bg:'#f2f0f8',color:'var(--primary-d)'};
+    return `<tr>
+      <td class="ps-4 fw-semibold">${u.nombre}</td>
+      <td>${u.usuario}</td>
+      <td><span class="badge-rol" style="background:${c.bg};color:${c.color};">${u.rol}</span></td>
+      <td><span class="badge ${u.activo?'bg-success bg-opacity-10 text-success':'bg-secondary bg-opacity-10 text-secondary'}">${u.activo?'Activo':'Inactivo'}</span></td>
+      <td>
+        <button class="btn btn-sm action-btn me-1" onclick="toggleUsuario(${i})">${u.activo?'Desactivar':'Activar'}</button>
+        <button class="btn btn-sm" style="background:#fef2f2;color:#c0392b;border:none;font-size:12px;" onclick="eliminarUsuario(${i})"><i class="bi bi-trash"></i></button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="text-center text-muted py-3">Sin usuarios</td></tr>';
+}
+
+function toggleUsuario(i) { state.usuarios[i].activo = !state.usuarios[i].activo; renderUsuarios(); }
+function eliminarUsuario(i) {
+  if (!confirm('¿Eliminar usuario?')) return;
+  state.usuarios.splice(i,1); renderUsuarios();
+}
+
+// ══════════════════════════════════════════
+//  AMBIENTES
+// ══════════════════════════════════════════
+function renderAmbientes() {
+  const cards = state.ambientes.map((a,i)=>{
+    const count = state.elementos.filter(e=>e.ambiente===a).length;
+    return `<div class="col-sm-6 col-md-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="stat-icon" style="background:#ede9fb;width:40px;height:40px;font-size:18px;">
+              <i class="bi bi-building" style="color:var(--primary);"></i>
+            </div>
+            <div>
+              <div class="fw-bold" style="color:var(--primary-d);font-size:14px;">${a}</div>
+              <div class="text-muted" style="font-size:12px;">${count} elemento${count!==1?'s':''}</div>
+            </div>
+          </div>
+          <button class="btn btn-sm action-btn w-100 mt-1" onclick="verElementosAmbiente('${a}')">
+            <i class="bi bi-eye me-1"></i>Ver elementos
+          </button>
+          <button class="btn btn-sm mt-1 w-100" style="background:#fef2f2;color:#c0392b;border:none;font-size:12px;" onclick="eliminarAmbiente(${i})">
+            <i class="bi bi-trash me-1"></i>Eliminar
+          </button>
+        </div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('ambienteCards').innerHTML = cards.join('') || '<div class="col text-muted">Sin ambientes registrados.</div>';
+}
+
+function verElementosAmbiente(nombre) {
+  document.getElementById('filterAmbInv').value = nombre;
+  goSection('inventario');
+}
+
+function eliminarAmbiente(i) {
+  const nombre = state.ambientes[i];
+  if (state.elementos.some(e=>e.ambiente===nombre)) {
+    alert('No se puede eliminar: hay elementos en este ambiente.'); return;
+  }
+  if (!confirm(`¿Eliminar ambiente "${nombre}"?`)) return;
+  state.ambientes.splice(i,1);
+  renderAmbientes();
+}
+
+// ══════════════════════════════════════════
+//  REPORTES
+// ══════════════════════════════════════════
+function showReporte(tipo) {
+  document.getElementById('reporteResult').style.display='block';
+  const thead = document.getElementById('reporteThead');
+  const tbody = document.getElementById('reporteTbody');
+  const title = document.getElementById('reporteTitle');
+  if (tipo==='inventario') {
+    title.innerHTML = '<i class="bi bi-archive me-2"></i>Inventario completo';
+    thead.innerHTML = '<tr><th class="ps-3">Elemento</th><th>Ambiente</th><th>Cantidad</th><th>Estado</th></tr>';
+    tbody.innerHTML = state.elementos.map(e=>`<tr>
+      <td class="ps-3 fw-semibold">${e.nombre}</td><td>${e.ambiente}</td><td>${e.cantidad}</td>
+      <td>${e.cantidad<5?'<span style="color:#e67e22;">Stock bajo</span>':'<span style="color:#27ae60;">OK</span>'}</td>
+    </tr>`).join('');
+  } else if (tipo==='movimientos') {
+    title.innerHTML = '<i class="bi bi-arrow-left-right me-2"></i>Movimientos';
+    thead.innerHTML = '<tr><th class="ps-3">Elemento</th><th>Tipo</th><th>Cantidad</th><th>Responsable</th><th>Fecha</th></tr>';
+    tbody.innerHTML = [...state.movimientos].reverse().map(m=>`<tr>
+      <td class="ps-3 fw-semibold">${m.elemento}</td>
+      <td><span class="badge ${m.tipo==='Entrada'?'bg-success bg-opacity-10 text-success':'bg-danger bg-opacity-10 text-danger'}">${m.tipo}</span></td>
+      <td>${m.cantidad}</td><td>${m.responsable}</td><td>${m.fecha}</td>
+    </tr>`).join('');
+  } else {
+    title.innerHTML = '<i class="bi bi-exclamation-triangle me-2"></i>Stock bajo';
+    thead.innerHTML = '<tr><th class="ps-3">Elemento</th><th>Ambiente</th><th>Cantidad</th></tr>';
+    const bajos = state.elementos.filter(e=>e.cantidad<5);
+    tbody.innerHTML = bajos.length
+      ? bajos.map(e=>`<tr><td class="ps-3 fw-semibold">${e.nombre}</td><td>${e.ambiente}</td><td style="color:#e67e22;font-weight:700;">${e.cantidad}</td></tr>`).join('')
+      : '<tr><td colspan="3" class="text-center text-muted py-3">Sin elementos con stock bajo</td></tr>';
+  }
+}
+
+function printReporte() { window.print(); }
+
+// ══════════════════════════════════════════
+//  GUARDAR DATOS
+// ══════════════════════════════════════════
+function guardarElemento() {
+  const n = document.getElementById('elNombre').value.trim();
+  const a = document.getElementById('elAmbiente').value;
+  const c = parseInt(document.getElementById('elCantidad').value);
+  const msg = document.getElementById('elMsg');
+  if (!n || !a || isNaN(c) || c < 1) { msg.innerHTML='<span class="text-danger">Completa todos los campos.</span>'; return; }
+  state.elementos.push({id:state.nextId++,nombre:n,ambiente:a,cantidad:c});
+  msg.innerHTML='<span class="text-success">Elemento registrado.</span>';
+  document.getElementById('elNombre').value='';
+  document.getElementById('elCantidad').value=1;
+  setTimeout(()=>{ bootstrap.Modal.getInstance(document.getElementById('modalElemento')).hide(); msg.innerHTML=''; renderInventario(); refreshDashboard(); },800);
+}
+
+function guardarMovimiento() {
+  const tipo = document.getElementById('movTipo').value;
+  const el   = document.getElementById('movElemento').value;
+  const cant = parseInt(document.getElementById('movCantidad').value);
+  const resp = document.getElementById('movResponsable').value.trim();
+  const msg  = document.getElementById('movMsg');
+  if (!el || isNaN(cant) || cant<1 || !resp) { msg.innerHTML='<span class="text-danger">Completa todos los campos.</span>'; return; }
+  const item = state.elementos.find(e=>e.nombre===el);
+  if (tipo==='Salida' && item && item.cantidad < cant) { msg.innerHTML='<span class="text-danger">Stock insuficiente.</span>'; return; }
+  if (item) item.cantidad += (tipo==='Entrada'?cant:-cant);
+  const fecha = new Date().toISOString().slice(0,10);
+  state.movimientos.push({elemento:el,ambiente:item?item.ambiente:'',tipo,cantidad:cant,responsable:resp,fecha});
+  msg.innerHTML='<span class="text-success">Movimiento registrado.</span>';
+  document.getElementById('movCantidad').value=1;
+  document.getElementById('movResponsable').value='';
+  setTimeout(()=>{ bootstrap.Modal.getInstance(document.getElementById('modalMovimiento')).hide(); msg.innerHTML=''; renderInventario(); renderMovimientos(); refreshDashboard(); },800);
+}
+
+function guardarUsuario() {
+  const n=document.getElementById('usNombre').value.trim();
+  const u=document.getElementById('usUser').value.trim();
+  const r=document.getElementById('usRol').value;
+  const p=document.getElementById('usPass').value;
+  const msg=document.getElementById('usMsg');
+  if(!n||!u||!p){msg.innerHTML='<span class="text-danger">Completa todos los campos.</span>';return;}
+  if(state.usuarios.find(x=>x.usuario===u)){msg.innerHTML='<span class="text-danger">El usuario ya existe.</span>';return;}
+  state.usuarios.push({nombre:n,usuario:u,rol:r,activo:true});
+  msg.innerHTML='<span class="text-success">Usuario creado.</span>';
+  ['usNombre','usUser','usPass'].forEach(id=>document.getElementById(id).value='');
+  setTimeout(()=>{bootstrap.Modal.getInstance(document.getElementById('modalUsuario')).hide();msg.innerHTML='';renderUsuarios();},800);
+}
+
+function guardarAmbiente() {
+  const n=document.getElementById('ambNombre').value.trim();
+  const msg=document.getElementById('ambMsg');
+  if(!n){msg.innerHTML='<span class="text-danger">Ingresa un nombre.</span>';return;}
+  if(state.ambientes.includes(n)){msg.innerHTML='<span class="text-danger">Ya existe ese ambiente.</span>';return;}
+  state.ambientes.push(n);
+  msg.innerHTML='<span class="text-success">Ambiente creado.</span>';
+  document.getElementById('ambNombre').value='';
+  document.getElementById('ambDesc').value='';
+  setTimeout(()=>{bootstrap.Modal.getInstance(document.getElementById('modalAmbiente')).hide();msg.innerHTML='';renderAmbientes();},800);
+}
+
+// ══════════════════════════════════════════
+//  CONFIGURACIÓN
+// ══════════════════════════════════════════
+function loadPerfil() {
+  document.getElementById('cfgNombre').value = state.currentUser.nombre;
+  document.getElementById('cfgUsuario').value = state.currentUser.usuario;
+  document.getElementById('cfgPass').value = '';
+}
+
+function guardarPerfil() {
+  const n=document.getElementById('cfgNombre').value.trim();
+  const u=document.getElementById('cfgUsuario').value.trim();
+  const msg=document.getElementById('cfgMsg');
+  if(!n||!u){msg.innerHTML='<span class="text-danger">Nombre y usuario son obligatorios.</span>';return;}
+  state.currentUser.nombre=n;
+  state.currentUser.usuario=u;
+  document.getElementById('userLabel').textContent=n;
+  document.getElementById('userAvatar').textContent=n.charAt(0).toUpperCase();
+  msg.innerHTML='<span class="text-success">Cambios guardados.</span>';
+  setTimeout(()=>msg.innerHTML='',2000);
+}
+
+// ══════════════════════════════════════════
+//  BÚSQUEDA GLOBAL
+// ══════════════════════════════════════════
+document.getElementById('globalSearch').addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  if (!q) return;
+  const encontrado = state.elementos.find(e=>e.nombre.toLowerCase().includes(q));
+  if (encontrado) {
+    document.getElementById('filterInv').value = q;
+    goSection('inventario');
+  }
+});
+
+// ══════════════════════════════════════════
+//  INICIALIZAR MODALES AL ABRIR
+// ══════════════════════════════════════════
+document.getElementById('modalElemento').addEventListener('show.bs.modal',()=>{
+  fillAmbSelect('elAmbiente',''); document.getElementById('elMsg').innerHTML='';
+});
+document.getElementById('modalMovimiento').addEventListener('show.bs.modal',()=>{
+  fillElSelect('movElemento',''); document.getElementById('movMsg').innerHTML='';
+});
+
+// INICIO
+refreshDashboard();
+</script>
+</body>
+</html>
