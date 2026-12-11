@@ -1,0 +1,467 @@
+<!--
+  _components.html  –  Biblioteca de componentes SIGIRT
+  ══════════════════════════════════════════════════════════
+  Este archivo NO se abre en el navegador directamente.
+  Es una referencia visual y de código para reutilizar
+  los componentes de diseño del sistema.
+
+  ÍNDICE
+  ──────
+  1. BADGES de estado
+  2. BOTONES
+  3. ALERTAS / MENSAJES
+  4. TARJETA ESTADÍSTICA (stat-card)
+  5. CARD genérica
+  6. TABLA de datos
+  7. FORMULARIO grid
+  8. MODAL estándar
+  9. MODAL de confirmación
+  10. TOAST (programático)
+  11. PAGINACIÓN
+  12. FILTROS BAR
+  ══════════════════════════════════════════════════════════
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SIGIRT – Componentes</title>
+  <link rel="stylesheet" href="../static/css/styles.css"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    body { padding: 32px; background: var(--gray-bg); }
+    .comp-section { margin-bottom: 48px; }
+    .comp-title {
+      font-size: 13px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1px; color: var(--gray-muted);
+      border-bottom: 2px solid var(--gray-border);
+      padding-bottom: 8px; margin-bottom: 16px;
+    }
+    .comp-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .comp-code {
+      background: #1e1340; color: #c8bfe8;
+      font-size: 12px; padding: 12px 16px;
+      border-radius: 8px; overflow-x: auto;
+      white-space: pre; font-family: 'Cascadia Code', 'Consolas', monospace;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<h1 style="font-size:22px;font-weight:800;color:var(--primary-d);margin-bottom:4px;">
+  Biblioteca de componentes · SIGIRT
+</h1>
+<p style="color:var(--gray-muted);font-size:13px;margin-bottom:36px;">
+  Copia el HTML de cada componente en tu página. Todos usan las variables CSS de <code>styles.css</code>.
+</p>
+
+<!-- ══════════════════════════════════════════════════
+  1. BADGES DE ESTADO
+══════════════════════════════════════════════════ -->
+<div class="comp-section">
+  <div class="comp-title">1 · Badges de estado</div>
+  <div class="comp-row">
+    <span class="badge badge-green">Disponible</span>
+    <span class="badge badge-yellow">Pendiente</span>
+    <span class="badge badge-red">Agotado</span>
+    <span class="badge badge-blue">Prestado</span>
+    <span class="badge badge-purple">EQ-001</span>
+    <span class="badge badge-gray">Sin datos</span>
+  </div>
+  <div class="comp-code">&lt;span class="badge badge-green"&gt;Disponible&lt;/span&gt;
+&lt;span class="badge badge-yellow"&gt;Pendiente&lt;/span&gt;
+&lt;span class="badge badge-red"&gt;Agotado&lt;/span&gt;
+&lt;span class="badge badge-blue"&gt;Prestado&lt;/span&gt;
+&lt;span class="badge badge-purple"&gt;EQ-001&lt;/span&gt;
+&lt;span class="badge badge-gray"&gt;Sin datos&lt;/span&gt;</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  2. BOTONES
+══════════════════════════════════════════════════ -->
+<div class="comp-section">
+  <div class="comp-title">2 · Botones</div>
+  <div class="comp-row">
+    <button class="btn btn-primary"><i class="bi bi-plus-lg"></i> Primario</button>
+    <button class="btn btn-success"><i class="bi bi-check-lg"></i> Éxito</button>
+    <button class="btn btn-warning"><i class="bi bi-exclamation-triangle"></i> Advertencia</button>
+    <button class="btn btn-danger"><i class="bi bi-trash"></i> Peligro</button>
+    <button class="btn btn-ghost"><i class="bi bi-pencil"></i> Ghost</button>
+  </div>
+  <div class="comp-row">
+    <button class="btn btn-primary btn-sm">Pequeño</button>
+    <button class="btn btn-ghost btn-sm"><i class="bi bi-eye"></i> Ver</button>
+    <button class="btn btn-primary" disabled>Desactivado</button>
+  </div>
+  <div class="comp-code">&lt;button class="btn btn-primary"&gt;&lt;i class="bi bi-plus-lg"&gt;&lt;/i&gt; Texto&lt;/button&gt;
+&lt;button class="btn btn-success"&gt;Éxito&lt;/button&gt;
+&lt;button class="btn btn-warning"&gt;Advertencia&lt;/button&gt;
+&lt;button class="btn btn-danger"&gt;Peligro&lt;/button&gt;
+&lt;button class="btn btn-ghost"&gt;Ghost&lt;/button&gt;
+&lt;button class="btn btn-primary btn-sm"&gt;Pequeño&lt;/button&gt;</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  3. ALERTAS
+══════════════════════════════════════════════════ -->
+<div class="comp-section">
+  <div class="comp-title">3 · Alertas</div>
+  <div class="alert alert-success"><i class="bi bi-check-circle-fill"></i><span>Operación realizada correctamente.</span></div>
+  <div class="alert alert-error"><i class="bi bi-x-circle-fill"></i><span>Error: no se pudo completar la operación.</span></div>
+  <div class="alert alert-warning"><i class="bi bi-exclamation-triangle-fill"></i><span>Advertencia: revisa los datos antes de continuar.</span></div>
+  <div class="alert alert-info"><i class="bi bi-info-circle-fill"></i><span>Información: los cambios se aplican de inmediato.</span></div>
+  <div class="comp-code">&lt;div class="alert alert-success"&gt;&lt;i class="bi bi-check-circle-fill"&gt;&lt;/i&gt;&lt;span&gt;Mensaje&lt;/span&gt;&lt;/div&gt;
+&lt;div class="alert alert-error"&gt;  &lt;i class="bi bi-x-circle-fill"&gt;&lt;/i&gt;&lt;span&gt;Mensaje&lt;/span&gt;&lt;/div&gt;
+&lt;div class="alert alert-warning"&gt;&lt;i class="bi bi-exclamation-triangle-fill"&gt;&lt;/i&gt;&lt;span&gt;Mensaje&lt;/span&gt;&lt;/div&gt;
+&lt;div class="alert alert-info"&gt;   &lt;i class="bi bi-info-circle-fill"&gt;&lt;/i&gt;&lt;span&gt;Mensaje&lt;/span&gt;&lt;/div&gt;
+&lt;!-- Ocultar con clase "hidden" --&gt;
+&lt;div class="alert alert-error hidden" id="mi-alerta"&gt;...&lt;/div&gt;</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  4. TARJETA ESTADÍSTICA
+══════════════════════════════════════════════════ -->
+<div class="comp-section">
+  <div class="comp-title">4 · Tarjeta estadística</div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;">
+    <div class="stat-card" style="min-width:200px;">
+      <div class="stat-icon" style="background:var(--primary-l);">
+        <i class="bi bi-box-seam" style="color:var(--primary);font-size:22px;"></i>
+      </div>
+      <div>
+        <div class="stat-label">Total elementos</div>
+        <div class="stat-value">248</div>
+      </div>
+    </div>
+    <div class="stat-card" style="min-width:200px;">
+      <div class="stat-icon" style="background:var(--green-bg);">
+        <i class="bi bi-check-circle-fill" style="color:var(--green);font-size:22px;"></i>
+      </div>
+      <div>
+        <div class="stat-label">Disponibles</div>
+        <div class="stat-value">192</div>
+      </div>
+    </div>
+  </div>
+  <div class="comp-code">&lt;div class="stat-card"&gt;
+  &lt;div class="stat-icon" style="background:var(--primary-l);"&gt;
+    &lt;i class="bi bi-box-seam" style="color:var(--primary);font-size:22px;"&gt;&lt;/i&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+    &lt;div class="stat-label"&gt;Etiqueta&lt;/div&gt;
+    &lt;div class="stat-value"&gt;248&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  5. CARD GENÉRICA
+══════════════════════════════════════════════════ -->
+<div class="comp-section">
+  <div class="comp-title">5 · Card genérica</div>
+  <div class="card" style="max-width:420px;">
+    <div class="card-header">
+      <span><i class="bi bi-archive-fill"></i> Título de la card</span>
+      <button class="btn btn-sm btn-primary">Acción</button>
+    </div>
+    <div class="card-body">
+      Contenido de la card. Puede contener tablas, formularios o cualquier elemento.
+    </div>
+  </div>
+  <div class="comp-code">&lt;div class="card"&gt;
+  &lt;div class="card-header"&gt;
+    &lt;span&gt;Título&lt;/span&gt;
+    &lt;button class="btn btn-sm btn-primary"&gt;Acción&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="card-body"&gt;Contenido&lt;/div&gt;
+  &lt;!-- Sin padding interior: class="card-body p0" --&gt;
+&lt;/div&gt;</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  6. TABLA DE DATOS
+══════════════════════════════════════════════════ -->
+<div class="comp-section">
+  <div class="comp-title">6 · Tabla de datos</div>
+  <div class="card">
+    <div class="card-body p0 table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>ID Equipo</th><th>Nombre</th><th>Cantidad</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-purple">EQ-001</span></td>
+            <td class="fw-bold">Portátil HP ProBook</td>
+            <td>8</td>
+            <td><span class="badge badge-green">Disponible</span></td>
+            <td>
+              <button class="btn btn-sm btn-ghost"><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-sm btn-ghost" style="color:var(--red)"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-purple">EQ-002</span></td>
+            <td class="fw-bold">Osciloscopio Digital</td>
+            <td>2</td>
+            <td><span class="badge badge-blue">Prestado</span></td>
+            <td>
+              <button class="btn btn-sm btn-ghost"><i class="bi bi-pencil"></i></button>
+              <button class="btn btn-sm btn-ghost" style="color:var(--red)"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="comp-code">&lt;div class="card"&gt;
+  &lt;div class="card-body p0 table-wrap"&gt;
+    &lt;table class="data-table"&gt;
+      &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Col 1&lt;/th&gt;&lt;th&gt;Col 2&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;
+        &lt;tr&gt;&lt;td&gt;Dato&lt;/td&gt;&lt;td&gt;Dato&lt;/td&gt;&lt;/tr&gt;
+        &lt;!-- Sin datos: --&gt;
+        &lt;tr&gt;&lt;td colspan="2" class="table-empty"&gt;Sin registros.&lt;/td&gt;&lt;/tr&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  7. FORMULARIO GRID
+══════════════════════════════════════════════════ -->
+<div class="comp-section">
+  <div class="comp-title">7 · Formulario en grid</div>
+  <div class="card" style="max-width:600px;">
+    <div class="card-header"><span>Registrar elemento</span></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nombre *</label>
+          <input class="input" type="text" placeholder="Nombre del elemento"/>
+        </div>
+        <div class="form-group">
+          <label>Categoría *</label>
+          <select class="input">
+            <option value="">Selecciona…</option>
+            <option>Equipo</option><option>Herramienta</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Cantidad *</label>
+          <input class="input" type="number" min="0" value="0"/>
+          <span class="input-hint">No puede ser negativa.</span>
+        </div>
+        <div class="form-group full">
+          <label>Observaciones</label>
+          <textarea class="input" placeholder="Opcional…"></textarea>
+        </div>
+      </div>
+      <div class="mt-16">
+        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar</button>
+        <button class="btn btn-ghost" style="margin-left:8px;">Cancelar</button>
+      </div>
+    </div>
+  </div>
+  <div class="comp-code">&lt;div class="form-grid"&gt;
+  &lt;div class="form-group"&gt;
+    &lt;label&gt;Campo *&lt;/label&gt;
+    &lt;input class="input" type="text"/&gt;
+    &lt;span class="input-hint"&gt;Ayuda opcional.&lt;/span&gt;
+  &lt;/div&gt;
+  &lt;!-- Ocupa toda la fila: --&gt;
+  &lt;div class="form-group full"&gt;
+    &lt;label&gt;Observaciones&lt;/label&gt;
+    &lt;textarea class="input"&gt;&lt;/textarea&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  8. MODAL ESTÁNDAR
+══════════════════════════════════════════════════ -->
+<div class="comp-section">
+  <div class="comp-title">8 · Modal estándar</div>
+  <button class="btn btn-primary" onclick="document.getElementById('demo-modal').classList.add('open')">
+    Abrir modal de ejemplo
+  </button>
+  <div class="modal-backdrop" id="demo-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span><i class="bi bi-plus-circle"></i> Título del modal</span>
+        <button class="modal-close" onclick="document.getElementById('demo-modal').classList.remove('open')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Contenido del modal. Puede incluir formularios, alertas o cualquier componente.</p>
+        <div class="alert alert-info mt-16"><i class="bi bi-info-circle-fill"></i><span>Nota informativa dentro del modal.</span></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="document.getElementById('demo-modal').classList.remove('open')">Cancelar</button>
+        <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Confirmar</button>
+      </div>
+    </div>
+  </div>
+  <div class="comp-code">&lt;!-- Trigger --&gt;
+&lt;button class="btn btn-primary" onclick="openModal('mi-modal')"&gt;Abrir&lt;/button&gt;
+
+&lt;!-- Modal --&gt;
+&lt;div class="modal-backdrop" id="mi-modal"&gt;
+  &lt;div class="modal-box"&gt;
+    &lt;div class="modal-header"&gt;
+      &lt;span&gt;Título&lt;/span&gt;
+      &lt;button class="modal-close" onclick="closeModal('mi-modal')"&gt;&amp;times;&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="modal-body"&gt;Contenido&lt;/div&gt;
+    &lt;div class="modal-footer"&gt;
+      &lt;button class="btn btn-ghost" onclick="closeModal('mi-modal')"&gt;Cancelar&lt;/button&gt;
+      &lt;button class="btn btn-primary"&gt;Confirmar&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;!-- Modal grande: class="modal-box modal-lg" --&gt;</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  9. MODAL DE CONFIRMACIÓN (reutilizable vía JS)
+══════════════════════════════════════════════════ -->
+<div class="comp-section">
+  <div class="comp-title">9 · Modal de confirmación (JS)</div>
+  <button class="btn btn-danger" onclick="demoConfirm()">Eliminar elemento</button>
+  <div class="comp-code">&lt;!-- Incluir una sola vez en la página --&gt;
+&lt;div class="modal-backdrop" id="modal-confirm"&gt;
+  &lt;div class="modal-box" style="max-width:380px;"&gt;
+    &lt;div class="modal-header"&gt;&lt;span&gt;Confirmar acción&lt;/span&gt;&lt;/div&gt;
+    &lt;div class="modal-body"&gt;&lt;p id="confirm-msg"&gt;&lt;/p&gt;&lt;/div&gt;
+    &lt;div class="modal-footer"&gt;
+      &lt;button class="btn btn-ghost" id="confirm-no"&gt;Cancelar&lt;/button&gt;
+      &lt;button class="btn btn-primary" id="confirm-yes"&gt;Confirmar&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Uso en JS (requiere main.js) --&gt;
+&lt;script&gt;
+  const ok = await confirmDialog('¿Eliminar este elemento?');
+  if (ok) { /* ejecutar acción */ }
+&lt;/script&gt;</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  10. TOAST (programático)
+══════════════════════════════════════════════════ -->
+<div class="comp-section">
+  <div class="comp-title">10 · Toast (notificación flotante)</div>
+  <div class="comp-row">
+    <button class="btn btn-success btn-sm" onclick="toast('Operación exitosa.','success')">Toast éxito</button>
+    <button class="btn btn-danger btn-sm"  onclick="toast('Error al guardar.','error')">Toast error</button>
+    <button class="btn btn-warning btn-sm" onclick="toast('Revisa los datos.','warning')">Toast advertencia</button>
+    <button class="btn btn-ghost btn-sm"   onclick="toast('Información del sistema.','info')">Toast info</button>
+  </div>
+  <div class="comp-code">&lt;!-- Incluir una sola vez --&gt;
+&lt;div id="toast-container"&gt;&lt;/div&gt;
+
+&lt;!-- Uso en JS (requiere main.js) --&gt;
+toast('Mensaje', 'success');   // success | error | warning | info
+toast('Mensaje', 'error', 5000); // duración en ms (default 3500)</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  11. PAGINACIÓN
+══════════════════════════════════════════════════ -->
+<div class="comp-section">
+  <div class="comp-title">11 · Paginación</div>
+  <div id="demo-pag" class="pagination"></div>
+  <div class="comp-code">&lt;!-- Contenedor --&gt;
+&lt;div id="mi-paginacion" class="pagination"&gt;&lt;/div&gt;
+
+&lt;!-- JS (requiere main.js) --&gt;
+renderPagination('mi-paginacion', totalPaginas, paginaActual, 'miFuncionPagina');
+
+function miFuncionPagina(p) {
+  paginaActual = p;
+  renderizarTabla();
+}</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+  12. FILTROS BAR
+══════════════════════════════════════════════════ -->
+<div class="comp-section">
+  <div class="comp-title">12 · Barra de filtros</div>
+  <div class="card">
+    <div class="card-body">
+      <div class="filters-bar">
+        <div class="form-group">
+          <label>Buscar</label>
+          <input class="input" type="text" placeholder="Nombre o código…" style="width:200px;"/>
+        </div>
+        <div class="form-group">
+          <label>Categoría</label>
+          <select class="input">
+            <option value="">Todas</option>
+            <option>Equipo</option><option>Herramienta</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fecha</label>
+          <input class="input" type="date"/>
+        </div>
+        <div class="form-group">
+          <label>&nbsp;</label>
+          <button class="btn btn-ghost"><i class="bi bi-x-lg"></i> Limpiar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="comp-code">&lt;div class="filters-bar"&gt;
+  &lt;div class="form-group"&gt;
+    &lt;label&gt;Buscar&lt;/label&gt;
+    &lt;input class="input" type="text" placeholder="…"/&gt;
+  &lt;/div&gt;
+  &lt;div class="form-group"&gt;
+    &lt;label&gt;Filtro&lt;/label&gt;
+    &lt;select class="input"&gt;&lt;option&gt;Opción&lt;/option&gt;&lt;/select&gt;
+  &lt;/div&gt;
+  &lt;div class="form-group"&gt;
+    &lt;label&gt;&amp;nbsp;&lt;/label&gt;
+    &lt;button class="btn btn-ghost"&gt;Limpiar&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</div>
+</div>
+
+<!-- Infraestructura para los demos interactivos -->
+<div id="toast-container"></div>
+<div class="modal-backdrop" id="modal-confirm">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-header"><span>Confirmar acción</span></div>
+    <div class="modal-body"><p id="confirm-msg"></p></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="confirm-no">Cancelar</button>
+      <button class="btn btn-primary" id="confirm-yes">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script src="../static/js/main.js"></script>
+<script>
+  // Demo paginación
+  renderPagination('demo-pag', 5, 2, 'demoPag');
+  function demoPag(p){ renderPagination('demo-pag', 5, p, 'demoPag'); }
+
+  // Demo confirmación
+  async function demoConfirm(){
+    const ok = await confirmDialog('¿Eliminar el elemento "Portátil HP ProBook"?');
+    if(ok) toast('Elemento eliminado.','warning');
+    else   toast('Acción cancelada.','info');
+  }
+
+  // Simular sesión para que main.js no redirija
+  if(!sessionStorage.getItem('inv_session')){
+    sessionStorage.setItem('inv_session', JSON.stringify({nombre:'Demo',usuario:'demo',rol:'Administrador'}));
+  }
+</script>
+</body>
+</html>

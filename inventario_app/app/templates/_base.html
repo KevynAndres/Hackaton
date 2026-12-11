@@ -1,0 +1,102 @@
+<!--
+  _base.html  –  Plantilla base SIGIRT
+  ══════════════════════════════════════════════════════════
+  USO: Cada página incluye este bloque copiando el <head>,
+  el #sidebar y el #topbar. El contenido propio va dentro
+  de <div class="page-content">.
+
+  VARIABLES que cada página debe definir en su <script>:
+    · PAGE_TITLE  → texto del topbar  (ej: 'Inventario')
+    · PAGE_ICON   → clase BI          (ej: 'bi-archive-fill')
+    · PAGE_NAV    → data-section activo en sidebar (ej: 'inventario')
+
+  RUTAS relativas desde templates/:
+    · ../static/css/styles.css
+    · ../static/js/main.js
+    · Bootstrap Icons CDN
+  ══════════════════════════════════════════════════════════
+-->
+
+<!-- ══ HEAD (copiar en cada página) ══════════════════════
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SIGIRT – {MODULO}</title>
+  <link rel="stylesheet" href="../static/css/styles.css"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+</head>
+════════════════════════════════════════════════════════ -->
+
+<!-- ══ SIDEBAR (copiar en cada página) ══════════════════
+<nav id="sidebar">
+  <div class="sidebar-brand">
+    <div class="icon-brand"><i class="bi bi-box-seam-fill"></i></div>
+    <span>SIGIRT<br/><span style="font-weight:400;font-size:11px;opacity:.7;">SENA</span></span>
+  </div>
+  <div class="nav-section-group">
+    <div class="sidebar-section">Principal</div>
+    <a class="nav-item" href="dashboard.html" data-nav="dashboard"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+  </div>
+  <div class="nav-section-group">
+    <div class="sidebar-section">Inventario</div>
+    <a class="nav-item" href="inventario.html"  data-nav="inventario"><i class="bi bi-archive-fill"></i> Inventario</a>
+    <a class="nav-item" href="ingresos.html"    data-nav="ingresos"><i class="bi bi-arrow-down-circle-fill"></i> Ingresos</a>
+    <a class="nav-item" href="salidas.html"     data-nav="salidas"><i class="bi bi-arrow-up-circle-fill"></i> Salidas</a>
+  </div>
+  <div class="nav-section-group">
+    <div class="sidebar-section">Préstamos</div>
+    <a class="nav-item" href="prestamos.html"    data-nav="prestamos"><i class="bi bi-hand-index-thumb-fill"></i> Préstamos</a>
+    <a class="nav-item" href="devoluciones.html" data-nav="devoluciones"><i class="bi bi-arrow-return-left"></i> Devoluciones</a>
+  </div>
+  <div class="nav-section-group">
+    <div class="sidebar-section">Consulta</div>
+    <a class="nav-item" href="historial.html" data-nav="historial"><i class="bi bi-clock-history"></i> Historial</a>
+    <a class="nav-item" href="reportes.html"  data-nav="reportes"><i class="bi bi-bar-chart-fill"></i> Reportes</a>
+  </div>
+  <div class="nav-section-group">
+    <div class="sidebar-section">Administración</div>
+    <a class="nav-item" href="usuarios.html" data-nav="usuarios"><i class="bi bi-people-fill"></i> Usuarios</a>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar" id="sidebar-avatar">A</div>
+    <div>
+      <div class="u-name" id="sidebar-username">Usuario</div>
+      <div class="u-role"  id="sidebar-role">Rol</div>
+    </div>
+    <button id="btn-logout" title="Cerrar sesión"
+            style="margin-left:auto;background:none;border:none;color:rgba(255,255,255,.5);font-size:18px;">
+      <i class="bi bi-box-arrow-right"></i>
+    </button>
+  </div>
+</nav>
+════════════════════════════════════════════════════════ -->
+
+<!-- ══ TOPBAR (copiar en cada página) ════════════════════
+<div id="topbar">
+  <button id="menu-toggle" class="btn btn-ghost btn-sm" style="display:none;">
+    <i class="bi bi-list" style="font-size:20px;"></i>
+  </button>
+  <span class="topbar-title" id="topbar-title">
+    <i class="bi {PAGE_ICON}"></i> {PAGE_TITLE}
+  </span>
+  <span class="badge badge-purple" style="margin-left:auto;">MODO DEMO</span>
+</div>
+════════════════════════════════════════════════════════ -->
+
+<!-- ══ SCRIPTS BASE (al final de cada página) ════════════
+<div id="toast-container"></div>
+
+<script src="../static/js/main.js"></script>
+<!-- script del módulo propio, ej: -->
+<script src="../static/js/inventory.js"></script>
+
+<script>
+  // Activar link del sidebar
+  document.querySelectorAll('.nav-item[data-nav]').forEach(a => {
+    if (a.dataset.nav === PAGE_NAV) a.classList.add('active');
+  });
+  if (window.innerWidth <= 768) {
+    document.getElementById('menu-toggle').style.display = 'flex';
+  }
+</script>
+════════════════════════════════════════════════════════ -->

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SIGIRT – Panel de gestión</title>
+  <link rel="stylesheet" href="../static/css/styles.css"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ══════════════ SIDEBAR ══════════════ -->
+  <nav id="sidebar">
+    <div class="sidebar-brand">
+      <div class="icon-brand"><i class="bi bi-box-seam-fill"></i></div>
+      <span>SIGIRT<br/><span style="font-weight:400;font-size:11px;opacity:.7;">SENA</span></span>
+    </div>
+
+    <div class="nav-section-group">
+      <div class="sidebar-section">Principal</div>
+      <a class="nav-item" data-section="dashboard"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+    </div>
+
+    <div class="nav-section-group">
+      <div class="sidebar-section">Inventario</div>
+      <a class="nav-item" data-section="inventario"><i class="bi bi-archive-fill"></i> Inventario</a>
+      <a class="nav-item" data-section="ingresos"><i class="bi bi-arrow-down-circle-fill"></i> Ingresos</a>
+      <a class="nav-item" data-section="salidas"><i class="bi bi-arrow-up-circle-fill"></i> Salidas</a>
+    </div>
+
+    <div class="nav-section-group">
+      <div class="sidebar-section">Préstamos</div>
+      <a class="nav-item" data-section="prestamos"><i class="bi bi-hand-index-thumb-fill"></i> Préstamos</a>
+      <a class="nav-item" data-section="devoluciones"><i class="bi bi-arrow-return-left"></i> Devoluciones</a>
+    </div>
+
+    <div class="nav-section-group">
+      <div class="sidebar-section">Consulta</div>
+      <a class="nav-item" data-section="historial"><i class="bi bi-clock-history"></i> Historial</a>
+      <a class="nav-item" data-section="reportes"><i class="bi bi-bar-chart-fill"></i> Reportes</a>
+    </div>
+
+    <div class="nav-section-group">
+      <div class="sidebar-section">Administración</div>
+      <a class="nav-item" data-section="usuarios"><i class="bi bi-people-fill"></i> Usuarios</a>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="avatar" id="sidebar-avatar">A</div>
+      <div>
+        <div class="u-name" id="sidebar-username">Usuario</div>
+        <div class="u-role" id="sidebar-role">Rol</div>
+      </div>
+      <button id="btn-logout" title="Cerrar sesión" style="margin-left:auto;background:none;border:none;color:rgba(255,255,255,.5);font-size:18px;">
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <div id="main">
+
+    <!-- TOPBAR -->
+    <div id="topbar">
+      <button id="menu-toggle" class="btn btn-ghost btn-sm" style="display:none;"><i class="bi bi-list" style="font-size:20px;"></i></button>
+      <span class="topbar-title" id="topbar-title"><i class="bi bi-grid-1x2-fill"></i> Dashboard</span>
+      <span id="demo-badge" class="badge badge-purple" style="margin-left:auto;">MODO DEMO</span>
+    </div>
+
+    <div class="page-content">
+
+      <!-- ══════ DASHBOARD ══════ -->
+      <div id="sec-dashboard" class="section">
+        <div class="stats-grid" id="dash-stats"></div>
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:16px;flex-wrap:wrap;" class="dash-grid">
+          <div class="card">
+            <div class="card-header">
+              <span><i class="bi bi-clock-history"></i> Movimientos recientes</span>
+              <button class="btn btn-sm btn-ghost" onclick="goTo('historial')">Ver todo</button>
+            </div>
+            <div class="card-body p0 table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Elemento</th><th>Cant.</th><th>Responsable</th></tr></thead>
+                <tbody id="dash-mov-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="d-flex" style="flex-direction:column;gap:16px;">
+            <div class="card">
+              <div class="card-header"><span><i class="bi bi-exclamation-triangle-fill" style="color:var(--yellow)"></i> Sin stock</span></div>
+              <div class="card-body p0">
+                <ul id="dash-stock-list" style="list-style:none;"></ul>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span><i class="bi bi-hand-index-thumb-fill" style="color:var(--blue-mid)"></i> Préstamos pendientes</span></div>
+              <div class="card-body p0">
+                <ul id="dash-pre-list" style="list-style:none;"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ INVENTARIO ══════ -->
+      <div id="sec-inventario" class="section">
+        <div class="page-header">
+          <h2><i class="bi bi-archive-fill"></i> Inventario</h2>
+          <button class="btn btn-primary" onclick="invNuevo()"><i class="bi bi-plus-lg"></i> Nuevo elemento</button>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <div class="filters-bar">
+              <div class="form-group"><label>Buscar</label><input id="inv-search" class="input" type="text" placeholder="Nombre o código…" style="width:220px;"/></div>
+              <div class="form-group"><label>Categoría</label><select id="inv-filter-cat" class="input"></select></div>
+              <div class="form-group"><label>Ubicación</label><select id="inv-filter-ub" class="input"></select></div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>ID Equipo</th><th>ID Serie</th><th>ID Dispositivo</th><th>Nombre</th><th>Categoría</th><th>Cantidad</th><th>Ubicación</th><th>Estado</th><th>Acciones</th></tr></thead>
+                <tbody id="inv-tbody"></tbody>
+              </table>
+            </div>
+            <div id="inv-pagination" class="pagination"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ INGRESOS ══════ -->
+      <div id="sec-ingresos" class="section">
+        <div class="page-header"><h2><i class="bi bi-arrow-down-circle-fill"></i> Registrar ingreso</h2></div>
+        <div class="card" style="max-width:680px;">
+          <div class="card-body">
+            <div id="ing-err-alert" class="alert alert-error hidden"><i class="bi bi-x-circle-fill"></i><span id="ing-err"></span></div>
+            <form id="ing-form" novalidate>
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label>Elemento *</label>
+                  <select id="ing-elemento" class="input"></select>
+                  <span class="input-hint" id="ing-stock-info"></span>
+                </div>
+                <div class="form-group"><label>Cantidad *</label><input id="ing-cantidad" class="input" type="number" min="1" value="1"/></div>
+                <div class="form-group"><label>Fecha *</label><input id="ing-fecha" class="input" type="date"/></div>
+                <div class="form-group"><label>Procedencia *</label><input id="ing-procedencia" class="input" type="text" placeholder="Proveedor, traslado…"/></div>
+                <div class="form-group"><label>Responsable *</label><input id="ing-responsable" class="input" type="text" placeholder="Nombre de quien recibe"/></div>
+                <div class="form-group full"><label>Observaciones</label><textarea id="ing-obs" class="input"></textarea></div>
+              </div>
+              <div style="margin-top:16px;">
+                <button type="button" class="btn btn-success" onclick="ingGuardar()"><i class="bi bi-check-lg"></i> Registrar ingreso</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ SALIDAS ══════ -->
+      <div id="sec-salidas" class="section">
+        <div class="page-header"><h2><i class="bi bi-arrow-up-circle-fill"></i> Registrar salida</h2></div>
+        <div class="card" style="max-width:720px;">
+          <div class="card-body">
+            <div id="sal-err-alert" class="alert alert-error hidden"><i class="bi bi-x-circle-fill"></i><span id="sal-err"></span></div>
+            <form id="sal-form" novalidate>
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label>Elemento *</label>
+                  <select id="sal-elemento" class="input"></select>
+                  <span class="input-hint" id="sal-stock"></span>
+                </div>
+                <div class="form-group"><label>Cantidad *</label><input id="sal-cantidad" class="input" type="number" min="1" value="1"/></div>
+                <div class="form-group"><label>N° Ficha *</label><input id="sal-ficha" class="input" type="text" placeholder="Ej: 2847901"/></div>
+                <div class="form-group full"><label>Finalidad *</label><input id="sal-finalidad" class="input" type="text" placeholder="Actividad de formación…"/></div>
+                <div class="form-group"><label>Solicitante *</label><input id="sal-solicitante" class="input" type="text"/></div>
+                <div class="form-group"><label>Autoriza *</label><input id="sal-autoriza" class="input" type="text"/></div>
+                <div class="form-group"><label>Entrega *</label><input id="sal-entrega" class="input" type="text"/></div>
+                <div class="form-group"><label>Fecha *</label><input id="sal-fecha" class="input" type="date"/></div>
+              </div>
+              <div style="margin-top:16px;">
+                <button type="button" class="btn btn-warning" onclick="salGuardar()"><i class="bi bi-check-lg"></i> Registrar salida</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ PRÉSTAMOS ══════ -->
+      <div id="sec-prestamos" class="section">
+        <div class="page-header"><h2><i class="bi bi-hand-index-thumb-fill"></i> Préstamos</h2></div>
+        <div class="card mb-16">
+          <div class="card-header"><span>Préstamos pendientes de devolución</span></div>
+          <div class="card-body p0 table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Código</th><th>Elemento</th><th>Cant.</th><th>Recibe</th><th>Entrega</th><th>F. Entrega</th><th>F. Devolución</th><th>Estado</th></tr></thead>
+              <tbody id="pre-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card" style="max-width:720px;">
+          <div class="card-header"><span>Registrar nuevo préstamo</span></div>
+          <div class="card-body">
+            <div id="pre-err-alert" class="alert alert-error hidden"><i class="bi bi-x-circle-fill"></i><span id="pre-err"></span></div>
+            <form id="pre-form" novalidate>
+              <div class="form-grid">
+                <div class="form-group full"><label>Elemento *</label><select id="pre-elemento" class="input"></select></div>
+                <div class="form-group"><label>Cantidad *</label><input id="pre-cantidad" class="input" type="number" min="1" value="1"/></div>
+                <div class="form-group"><label>Persona que recibe *</label><input id="pre-recibe" class="input" type="text"/></div>
+                <div class="form-group"><label>Persona que entrega *</label><input id="pre-entrega" class="input" type="text"/></div>
+                <div class="form-group"><label>Autoriza *</label><input id="pre-autoriza" class="input" type="text"/></div>
+                <div class="form-group"><label>Fecha de entrega *</label><input id="pre-fecha-entrega" class="input" type="date"/></div>
+                <div class="form-group"><label>Fecha prevista devolución *</label><input id="pre-fecha-devolucion" class="input" type="date"/></div>
+                <div class="form-group full"><label>Observaciones</label><textarea id="pre-obs" class="input"></textarea></div>
+              </div>
+              <div style="margin-top:16px;">
+                <button type="button" class="btn btn-primary" onclick="preGuardar()"><i class="bi bi-check-lg"></i> Registrar préstamo</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ DEVOLUCIONES ══════ -->
+      <div id="sec-devoluciones" class="section">
+        <div class="page-header"><h2><i class="bi bi-arrow-return-left"></i> Devoluciones</h2></div>
+        <div class="card">
+          <div class="card-header"><span>Selecciona un préstamo para registrar su devolución</span></div>
+          <div class="card-body p0 table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Elemento</th><th>Recibe</th><th>Cantidad</th><th>F. Devolución prevista</th><th>Acción</th></tr></thead>
+              <tbody id="dev-pendientes-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ HISTORIAL ══════ -->
+      <div id="sec-historial" class="section">
+        <div class="page-header"><h2><i class="bi bi-clock-history"></i> Historial de movimientos</h2></div>
+        <div class="card">
+          <div class="card-body">
+            <div class="filters-bar">
+              <div class="form-group"><label>Tipo</label>
+                <select id="hist-filter-tipo" class="input">
+                  <option value="">Todos</option>
+                  <option>Ingreso</option><option>Salida</option><option>Préstamo</option><option>Devolución</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Fecha</label><input id="hist-filter-fecha" class="input" type="date"/></div>
+              <div class="form-group"><label>Ubicación</label>
+                <select id="hist-filter-ub" class="input">
+                  <option value="">Todas</option>
+                  <option>608</option><option>609</option><option>Taller Redes</option><option>Centro Acopio</option>
+                </select>
+              </div>
+              <div class="form-group"><label>&nbsp;</label><button id="hist-btn-limpiar" class="btn btn-ghost"><i class="bi bi-x-lg"></i> Limpiar</button></div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Fecha</th><th>Tipo</th><th>Elemento</th><th>Cant.</th><th>Responsable</th><th>Ubicación</th><th>Obs.</th></tr></thead>
+                <tbody id="hist-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ REPORTES ══════ -->
+      <div id="sec-reportes" class="section">
+        <div class="page-header"><h2><i class="bi bi-bar-chart-fill"></i> Reportes</h2></div>
+        <div class="card mb-16" style="max-width:500px;">
+          <div class="card-header"><span>Parámetros</span></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group"><label>Fecha desde</label><input id="rep-fecha-desde" class="input" type="date"/></div>
+              <div class="form-group"><label>Fecha hasta</label><input id="rep-fecha-hasta" class="input" type="date"/></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-bottom:20px;">
+          <button class="btn btn-ghost" style="flex-direction:column;padding:20px;gap:8px;text-align:center;" onclick="repGenerar('existencias')">
+            <i class="bi bi-archive fs-2" style="font-size:28px;color:var(--blue-mid);"></i>
+            <span style="font-size:13px;font-weight:700;">Existencias</span>
+            <span style="font-size:11px;color:var(--gray-muted);">Stock actual</span>
+          </button>
+          <button class="btn btn-ghost" style="flex-direction:column;padding:20px;gap:8px;text-align:center;" onclick="repGenerar('movimientos')">
+            <i class="bi bi-arrow-left-right" style="font-size:28px;color:var(--green);"></i>
+            <span style="font-size:13px;font-weight:700;">Movimientos</span>
+            <span style="font-size:11px;color:var(--gray-muted);">Todos los tipos</span>
+          </button>
+          <button class="btn btn-ghost" style="flex-direction:column;padding:20px;gap:8px;text-align:center;" onclick="repGenerar('consumos')">
+            <i class="bi bi-arrow-up-circle" style="font-size:28px;color:var(--yellow);"></i>
+            <span style="font-size:13px;font-weight:700;">Consumos</span>
+            <span style="font-size:11px;color:var(--gray-muted);">Solo salidas</span>
+          </button>
+          <button class="btn btn-ghost" style="flex-direction:column;padding:20px;gap:8px;text-align:center;" onclick="repGenerar('prestamos')">
+            <i class="bi bi-hand-index-thumb" style="font-size:28px;color:var(--red);"></i>
+            <span style="font-size:13px;font-weight:700;">Préstamos</span>
+            <span style="font-size:11px;color:var(--gray-muted);">Estado actual</span>
+          </button>
+        </div>
+        <div id="rep-resultado" class="card hidden">
+          <div class="card-header">
+            <span id="rep-titulo" style="font-weight:700;"></span>
+            <button class="btn btn-primary btn-sm" onclick="repDescargar()"><i class="bi bi-download"></i> Descargar CSV</button>
+          </div>
+          <div class="card-body p0 table-wrap">
+            <table class="data-table">
+              <thead id="rep-thead"></thead>
+              <tbody id="rep-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ USUARIOS ══════ -->
+      <div id="sec-usuarios" class="section">
+        <div class="page-header">
+          <h2><i class="bi bi-people-fill"></i> Usuarios</h2>
+          <button class="btn btn-primary" onclick="usrNuevo()"><i class="bi bi-person-plus"></i> Nuevo usuario</button>
+        </div>
+        <div class="card">
+          <div class="card-body p0 table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="usr-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main -->
+</div><!-- /app-shell -->
+
+<!-- ══════ TOAST ══════ -->
+<div id="toast-container"></div>
+
+<!-- ══════ MODAL CONFIRM ══════ -->
+<div class="modal-backdrop" id="modal-confirm">
+  <div class="modal-box" style="max-width:380px;">
+    <div class="modal-header"><span>Confirmar acción</span></div>
+    <div class="modal-body"><p id="confirm-msg"></p></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="confirm-no">Cancelar</button>
+      <button class="btn btn-primary" id="confirm-yes">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL INVENTARIO ══════ -->
+<div class="modal-backdrop" id="modal-inventario">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span id="inv-modal-title">Registrar elemento</span>
+      <button class="modal-close" onclick="closeModal('modal-inventario')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-error hidden mb-16" id="inv-err-alert"><i class="bi bi-x-circle-fill"></i><span id="inv-form-err"></span></div>
+      <form id="inv-form" novalidate>
+        <div class="form-grid">
+          <!-- ID de equipo: editable solo para Administrador -->
+          <div class="form-group full" id="inv-id-equipo-row" style="display:none;">
+            <label id="inv-id-equipo-label">ID de equipo <span style="font-size:11px;color:var(--green);font-weight:700;">(solo lectura)</span></label>
+            <input id="inv-id-equipo" class="input" type="text"
+                   placeholder="Generado automáticamente"
+                   readonly
+                   style="background:var(--primary-l);color:var(--primary);font-weight:700;"/>
+            <span class="input-hint">El Administrador puede corregirlo. Los demás roles solo pueden verlo.</span>
+          </div>
+          <!-- ID de serie: manual, identifica la unidad física del fabricante -->
+          <div class="form-group">
+            <label>ID de serie <span class="text-sm text-muted">(fabricante)</span></label>
+            <input id="inv-id-serie" class="input" type="text" placeholder="Ej: SN-HP2024-001"/>
+            <span class="input-hint">Número de serie del fabricante. Opcional para materiales.</span>
+          </div>
+          <!-- ID de dispositivo: manual, identifica la instancia en el sistema institucional -->
+          <div class="form-group">
+            <label>ID de dispositivo <span class="text-sm text-muted">(institucional)</span></label>
+            <input id="inv-id-dispositivo" class="input" type="text" placeholder="Ej: SENA-608-001"/>
+            <span class="input-hint">Código interno de la institución. Opcional.</span>
+          </div>
+          <div class="form-group"><label>Nombre *</label><input id="inv-nombre" class="input" type="text"/></div>
+          <div class="form-group">
+            <label>Categoría *</label>
+            <select id="inv-categoria" class="input">
+              <option value="">Selecciona…</option>
+              <option>Equipo</option><option>Herramienta</option><option>Kit</option><option>Material</option><option>Consumible</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Cantidad *</label><input id="inv-cantidad" class="input" type="number" min="0" value="0"/></div>
+          <div class="form-group">
+            <label>Estado *</label>
+            <select id="inv-estado" class="input">
+              <option value="">Selecciona…</option>
+              <option>Disponible</option><option>Prestado</option><option>Mantenimiento</option><option>Agotado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ubicación *</label>
+            <select id="inv-ubicacion" class="input">
+              <option value="">Selecciona…</option>
+              <option>608</option><option>609</option><option>Taller Redes</option><option>Centro Acopio</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-inventario')">Cancelar</button>
+      <button class="btn btn-primary" onclick="invGuardar()"><i class="bi bi-check-lg"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL DEVOLUCIÓN ══════ -->
+<div class="modal-backdrop" id="modal-devolucion">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>Registrar devolución</span>
+      <button class="modal-close" onclick="closeModal('modal-devolucion')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-info mb-16">
+        <i class="bi bi-info-circle-fill"></i>
+        <div>
+          <div><strong>Elemento:</strong> <span id="dev-info-elemento">—</span></div>
+          <div><strong>Recibido por:</strong> <span id="dev-info-recibe">—</span></div>
+          <div><strong>Cantidad:</strong> <span id="dev-info-cantidad">—</span></div>
+        </div>
+      </div>
+      <div class="alert alert-error hidden mb-16" id="dev-err-alert"><i class="bi bi-x-circle-fill"></i><span id="dev-err"></span></div>
+      <input type="hidden" id="dev-prestamo-id"/>
+      <div class="form-grid">
+        <div class="form-group"><label>Fecha de devolución *</label><input id="dev-fecha" class="input" type="date"/></div>
+        <div class="form-group">
+          <label>Estado del elemento *</label>
+          <select id="dev-estado" class="input">
+            <option value="">Selecciona…</option>
+            <option>Disponible</option><option>Dañado</option><option>Pérdida</option>
+          </select>
+        </div>
+        <div class="form-group full"><label>Observaciones / Novedades</label><textarea id="dev-obs" class="input"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-devolucion')">Cancelar</button>
+      <button class="btn btn-success" onclick="devGuardar()"><i class="bi bi-check-lg"></i> Confirmar devolución</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL USUARIO ══════ -->
+<div class="modal-backdrop" id="modal-usuario">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span id="usr-modal-title">Nuevo usuario</span>
+      <button class="modal-close" onclick="closeModal('modal-usuario')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-error hidden mb-16" id="usr-err-alert"><i class="bi bi-x-circle-fill"></i><span id="usr-err"></span></div>
+      <form id="usr-form" novalidate>
+        <div class="form-grid">
+          <div class="form-group"><label>Nombre completo *</label><input id="usr-nombre" class="input" type="text"/></div>
+          <div class="form-group"><label>Usuario *</label><input id="usr-usuario" class="input" type="text"/></div>
+          <div class="form-group">
+            <label>Rol *</label>
+            <select id="usr-rol" class="input">
+              <option value="">Selecciona…</option>
+              <option>Administrador</option>
+              <option>Encargado Inventario</option>
+              <option>Encargado Acopio</option>
+              <option>Instructor</option>
+            </select>
+          </div>
+          <div class="form-group" id="usr-pass-group"><label>Contraseña *</label><input id="usr-pass" class="input" type="password"/></div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-usuario')">Cancelar</button>
+      <button class="btn btn-primary" onclick="usrGuardar()"><i class="bi bi-check-lg"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SCRIPTS ══════ -->
+<script src="../static/js/main.js"></script>
+<script src="../static/js/inventory.js"></script>
+<script src="../static/js/entries.js"></script>
+<script src="../static/js/exits.js"></script>
+<script src="../static/js/loans.js"></script>
+<script src="../static/js/returns.js"></script>
+<script src="../static/js/reports.js"></script>
+<script src="../static/js/usuarios.js"></script>
+
+<script>
+/* ── Error alerts wiring ── */
+function showErr(id, msg){
+  const span = document.getElementById(id);
+  if(span){ span.textContent = msg; }
+  const alert = document.getElementById(id.replace('-err','-err-alert').replace('-form-err','inv-err-alert'));
+  if(alert) alert.classList.remove('hidden');
+}
+function hideErr(id){
+  const span = document.getElementById(id);
+  if(span){ span.textContent = ''; }
+  const alert = document.getElementById(id.replace('-err','-err-alert').replace('-form-err','inv-err-alert'));
+  if(alert) alert.classList.add('hidden');
+}
+
+/* ── Dashboard loader ── */
+window.dashboardLoad = async function(){
+  const res_el  = await API.get('/elementos');
+  const res_pre = await API.get('/prestamos');
+  const res_mov = await API.get('/movimientos');
+  const els = res_el.data   || [];
+  const pre = res_pre.data  || [];
+  const mov = res_mov.data  || [];
+
+  const total      = els.reduce((s,e)=>s+e.cantidad, 0);
+  const disponible = els.filter(e=>e.estado==='Disponible').reduce((s,e)=>s+e.cantidad,0);
+  const prestados  = pre.filter(p=>p.estado==='Pendiente').length;
+  const mant       = els.filter(e=>e.estado==='Mantenimiento').length;
+  const pendientes = pre.filter(p=>p.estado==='Pendiente').length;
+
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon" style="background:var(--primary-l);"><i class="bi bi-box-seam" style="color:var(--primary);font-size:22px;"></i></div><div><div class="stat-label">Total elementos</div><div class="stat-value">${total}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--green-bg);"><i class="bi bi-check-circle-fill" style="color:var(--green);font-size:22px;"></i></div><div><div class="stat-label">Disponibles</div><div class="stat-value">${disponible}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--yellow-bg);"><i class="bi bi-hand-index-thumb-fill" style="color:var(--yellow);font-size:22px;"></i></div><div><div class="stat-label">Prestados</div><div class="stat-value">${prestados}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:var(--red-bg);"><i class="bi bi-tools" style="color:var(--red);font-size:22px;"></i></div><div><div class="stat-label">Mantenimiento</div><div class="stat-value">${mant}</div></div></div>
+    <div class="stat-card"><div class="stat-icon" style="background:#e8f4ff;"><i class="bi bi-clock-history" style="color:var(--accent);font-size:22px;"></i></div><div><div class="stat-label">Devoluciones pend.</div><div class="stat-value">${pendientes}</div></div></div>
+  `;
+
+  // Movimientos recientes
+  const recientes = [...mov].reverse().slice(0,5);
+  const tipos = { Ingreso:'badge-green', Salida:'badge-yellow', 'Préstamo':'badge-blue', 'Devolución':'badge-purple' };
+  document.getElementById('dash-mov-tbody').innerHTML = recientes.length
+    ? recientes.map(m=>`<tr><td>${fmtDate(m.fecha)}</td><td><span class="badge ${tipos[m.tipo]||'badge-gray'}">${m.tipo}</span></td><td>${m.elemento}</td><td>${m.cantidad}</td><td>${m.responsable}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="table-empty">Sin movimientos recientes.</td></tr>';
+
+  // Sin stock
+  const sinStock = els.filter(e=>e.cantidad===0||e.estado==='Agotado');
+  document.getElementById('dash-stock-list').innerHTML = sinStock.length
+    ? sinStock.map(e=>`<li style="padding:8px 16px;border-bottom:1px solid var(--gray-border);font-size:13px;display:flex;justify-content:space-between;align-items:center;"><span>${e.nombre}</span><span class="badge badge-red">Agotado</span></li>`).join('')
+    : '<li style="padding:12px 16px;font-size:13px;color:var(--gray-muted);">Sin elementos agotados ✓</li>';
+
+  const pendList = pre.filter(p=>p.estado==='Pendiente');
+  document.getElementById('dash-pre-list').innerHTML = pendList.length
+    ? pendList.map(p=>`<li style="padding:8px 16px;border-bottom:1px solid var(--gray-border);font-size:13px;"><span style="font-weight:600;color:var(--primary-d);">${p.elemento}</span><br/><span class="text-muted" style="font-size:11px;">${p.recibe} · vence ${fmtDate(p.fecha_devolucion)}</span></li>`).join('')
+    : '<li style="padding:12px 16px;font-size:13px;color:var(--gray-muted);">Sin préstamos pendientes ✓</li>';
+};
+
+/* ── Mobile topbar ── */
+if(window.innerWidth <= 768){
+  document.getElementById('menu-toggle').style.display = 'flex';
+}
+</script>
+</body>
+</html>

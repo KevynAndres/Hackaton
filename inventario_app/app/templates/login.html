@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SIGIRT – Inicio de sesión</title>
+  <link rel="stylesheet" href="../static/css/styles.css"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+
+    <div class="login-logo">
+      <div class="ico"><i class="bi bi-box-seam-fill"></i></div>
+      <h1>Gestión de Inventarios</h1>
+      <p>Sistema de Recursos de Formación · SENA</p>
+    </div>
+
+    <div id="login-alert" class="alert alert-error hidden">
+      <i class="bi bi-x-circle-fill"></i>
+      <span id="login-alert-msg"></span>
+    </div>
+
+    <form id="login-form" novalidate>
+
+      <div class="form-group mb-16">
+        <label for="login-user" style="font-size:13px;font-weight:600;color:#4a3480;">Usuario</label>
+        <input id="login-user" class="input w-full" type="text"
+               placeholder="Ingresa tu usuario" autocomplete="username"/>
+        <span class="input-hint err hidden" id="err-user">Campo obligatorio.</span>
+      </div>
+
+      <div class="form-group mb-16">
+        <label for="login-pass" style="font-size:13px;font-weight:600;color:#4a3480;">Contraseña</label>
+        <div style="position:relative;">
+          <input id="login-pass" class="input w-full" type="password"
+                 placeholder="••••••••" autocomplete="current-password" style="padding-right:42px;"/>
+          <button type="button" id="toggle-pass"
+                  style="position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--gray-muted);font-size:17px;line-height:1;"
+                  title="Mostrar/ocultar contraseña">
+            <i class="bi bi-eye" id="eye-icon"></i>
+          </button>
+        </div>
+        <span class="input-hint err hidden" id="err-pass">Campo obligatorio.</span>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-full" id="btn-login"
+              style="justify-content:center;padding:11px;font-size:15px;font-weight:700;">
+        <span id="btn-login-text">Ingresar</span>
+      </button>
+
+    </form>
+
+    <p class="text-sm text-muted mt-16" style="text-align:center;">
+      Acceso solo para personal autorizado
+    </p>
+
+    <details style="margin-top:20px;font-size:12px;color:var(--gray-muted);">
+      <summary style="cursor:pointer;font-weight:600;color:var(--primary);">Ver credenciales de demostración</summary>
+      <table style="width:100%;margin-top:8px;border-collapse:collapse;font-size:12px;">
+        <thead>
+          <tr style="background:var(--primary-l);">
+            <th style="padding:5px 8px;text-align:left;color:var(--primary-d);">Usuario</th>
+            <th style="padding:5px 8px;text-align:left;color:var(--primary-d);">Contraseña</th>
+            <th style="padding:5px 8px;text-align:left;color:var(--primary-d);">Rol</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--gray-border);"><td style="padding:5px 8px;">admin</td><td style="padding:5px 8px;">admin123</td><td style="padding:5px 8px;">Administrador</td></tr>
+          <tr style="border-bottom:1px solid var(--gray-border);"><td style="padding:5px 8px;">cmartinez</td><td style="padding:5px 8px;">inv2026</td><td style="padding:5px 8px;">Enc. Inventario</td></tr>
+          <tr style="border-bottom:1px solid var(--gray-border);"><td style="padding:5px 8px;">pgomez</td><td style="padding:5px 8px;">acopio2026</td><td style="padding:5px 8px;">Enc. Acopio</td></tr>
+          <tr><td style="padding:5px 8px;">arodriguez</td><td style="padding:5px 8px;">inst2026</td><td style="padding:5px 8px;">Instructor</td></tr>
+        </tbody>
+      </table>
+    </details>
+
+  </div>
+</div>
+
+<script>
+const USERS = [
+  { usuario:'admin',      pass:'admin123',   nombre:'Luis Pérez',      rol:'Administrador' },
+  { usuario:'cmartinez',  pass:'inv2026',    nombre:'Carlos Martínez', rol:'Encargado Inventario' },
+  { usuario:'pgomez',     pass:'acopio2026', nombre:'Pedro Gómez',     rol:'Encargado Acopio' },
+  { usuario:'arodriguez', pass:'inst2026',   nombre:'Ana Rodríguez',   rol:'Instructor' },
+];
+
+document.getElementById('toggle-pass').addEventListener('click', function(){
+  const p   = document.getElementById('login-pass');
+  const ico = document.getElementById('eye-icon');
+  if(p.type==='password'){ p.type='text';     ico.className='bi bi-eye-slash'; }
+  else                   { p.type='password'; ico.className='bi bi-eye'; }
+});
+
+document.getElementById('login-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const user     = document.getElementById('login-user').value.trim();
+  const pass     = document.getElementById('login-pass').value;
+  const alertEl  = document.getElementById('login-alert');
+  const alertMsg = document.getElementById('login-alert-msg');
+
+  alertEl.classList.add('hidden');
+  document.getElementById('err-user').classList.add('hidden');
+  document.getElementById('err-pass').classList.add('hidden');
+
+  let valid = true;
+  if(!user){ document.getElementById('err-user').classList.remove('hidden'); valid=false; }
+  if(!pass){ document.getElementById('err-pass').classList.remove('hidden'); valid=false; }
+  if(!valid) return;
+
+  const btn = document.getElementById('btn-login');
+  const txt = document.getElementById('btn-login-text');
+  btn.disabled = true;
+  txt.innerHTML = '<span class="spinner"></span> Verificando…';
+
+  await new Promise(r => setTimeout(r, 700));
+
+  const match = USERS.find(u => u.usuario === user && u.pass === pass);
+  if(!match){
+    alertMsg.textContent = 'Usuario o contraseña incorrectos.';
+    alertEl.classList.remove('hidden');
+    btn.disabled = false;
+    txt.textContent = 'Ingresar';
+    return;
+  }
+
+  sessionStorage.setItem('inv_session', JSON.stringify({
+    nombre: match.nombre, usuario: match.usuario, rol: match.rol
+  }));
+  window.location.href = 'dashboard.html';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SIGIRT - Ingresos</title>
+  <link rel="stylesheet" href="../static/css/styles.css"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="app-shell">
+  <nav id="sidebar">
+    <div class="sidebar-brand"><div class="icon-brand"><i class="bi bi-box-seam-fill"></i></div><span>SIGIRT<br/><span style="font-weight:400;font-size:11px;opacity:.7;">SENA</span></span></div>
+    <div class="nav-section-group"><div class="sidebar-section">Principal</div><a class="nav-item" href="dashboard.html" data-nav="dashboard"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></div>
+    <div class="nav-section-group"><div class="sidebar-section">Inventario</div>
+      <a class="nav-item" href="inventario.html" data-nav="inventario"><i class="bi bi-archive-fill"></i> Inventario</a>
+      <a class="nav-item" href="ingresos.html" data-nav="ingresos"><i class="bi bi-arrow-down-circle-fill"></i> Ingresos</a>
+      <a class="nav-item" href="salidas.html" data-nav="salidas"><i class="bi bi-arrow-up-circle-fill"></i> Salidas</a>
+    </div>
+    <div class="nav-section-group"><div class="sidebar-section">Préstamos</div>
+      <a class="nav-item" href="prestamos.html" data-nav="prestamos"><i class="bi bi-hand-index-thumb-fill"></i> Préstamos</a>
+      <a class="nav-item" href="devoluciones.html" data-nav="devoluciones"><i class="bi bi-arrow-return-left"></i> Devoluciones</a>
+    </div>
+    <div class="nav-section-group"><div class="sidebar-section">Consulta</div>
+      <a class="nav-item" href="historial.html" data-nav="historial"><i class="bi bi-clock-history"></i> Historial</a>
+      <a class="nav-item" href="reportes.html" data-nav="reportes"><i class="bi bi-bar-chart-fill"></i> Reportes</a>
+    </div>
+    <div class="nav-section-group"><div class="sidebar-section">Administración</div><a class="nav-item" href="usuarios.html" data-nav="usuarios"><i class="bi bi-people-fill"></i> Usuarios</a></div>
+    <div class="sidebar-user">
+      <div class="avatar" id="sidebar-avatar">A</div>
+      <div><div class="u-name" id="sidebar-username">Usuario</div><div class="u-role" id="sidebar-role">Rol</div></div>
+      <button id="btn-logout" style="margin-left:auto;background:none;border:none;color:rgba(255,255,255,.5);font-size:18px;"><i class="bi bi-box-arrow-right"></i></button>
+    </div>
+  </nav>
+  <div id="main">
+    <div id="topbar">
+      <button id="menu-toggle" class="btn btn-ghost btn-sm" style="display:none;"><i class="bi bi-list" style="font-size:20px;"></i></button>
+      <span class="topbar-title"><i class="bi bi-arrow-down-circle-fill"></i> Ingresos</span>
+      <span class="badge badge-purple" style="margin-left:auto;">MODO DEMO</span>
+    </div>
+    <div class="page-content">
+      <div class="page-header"><h2><i class="bi bi-arrow-down-circle-fill"></i> Registrar ingreso</h2></div>
+      <div class="card" style="max-width:680px;">
+        <div class="card-body">
+          <div class="alert alert-error hidden mb-16" id="ing-err-alert"><i class="bi bi-x-circle-fill"></i><span id="ing-err"></span></div>
+          <form id="ing-form" novalidate>
+            <div class="form-grid">
+              <div class="form-group full">
+                <label>Elemento *</label>
+                <select id="ing-elemento" class="input"></select>
+                <span class="input-hint" id="ing-stock-info"></span>
+              </div>
+              <div class="form-group"><label>Cantidad *</label><input id="ing-cantidad" class="input" type="number" min="1" value="1"/></div>
+              <div class="form-group"><label>Fecha *</label><input id="ing-fecha" class="input" type="date"/></div>
+              <div class="form-group"><label>Procedencia *</label><input id="ing-procedencia" class="input" type="text" placeholder="Proveedor, traslado..."/></div>
+              <div class="form-group"><label>Responsable *</label><input id="ing-responsable" class="input" type="text" placeholder="Nombre de quien recibe"/></div>
+              <div class="form-group full"><label>Observaciones</label><textarea id="ing-obs" class="input"></textarea></div>
+            </div>
+            <div style="margin-top:16px;">
+              <button type="button" class="btn btn-success" onclick="ingGuardar()"><i class="bi bi-check-lg"></i> Registrar ingreso</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="modal-confirm"><div class="modal-box" style="max-width:380px;"><div class="modal-header"><span>Confirmar</span></div><div class="modal-body"><p id="confirm-msg"></p></div><div class="modal-footer"><button class="btn
